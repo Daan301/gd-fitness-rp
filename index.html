@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GD Fitness AI · RP Hypertrophy</title>
+<style>
+:root{--bg:#131217;--side:#17161d;--card:#1d1c24;--raised:#26242e;--field:#17161d;--ink:#f4f1f8;--muted:#b5b0be;--sub:#a39aa9;--line:#35313d;--violet:#c4a7ff;--accent:#b599f4;--tint:#30263f;--warm:#e8bc83;--aqua:#85c7b9;--rose:#e4a3ae;--r:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:dark}
+:root[data-theme=light]{--bg:#f5f4f8;--side:#fdfcfe;--card:#fff;--raised:#f0edf4;--field:#fff;--ink:#211d29;--muted:#575060;--sub:#675d70;--line:#ded9e4;--violet:#6c3ab0;--accent:#6f42b7;--tint:#eee5fa;--warm:#a7691e;--aqua:#227968;--rose:#a54563;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:78px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.75rem;letter-spacing:-.04em;font-weight:700}
+h2{font-size:1.2rem;letter-spacing:-.02em;font-weight:650}
+h3{font-size:1rem;font-weight:620}
+.muted,.caption{color:var(--muted)}
+.caption,small{font-size:.82rem}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--sub)}
+.topbar{position:sticky;top:0;z-index:10;background:var(--side);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;letter-spacing:-.03em}
+.brand-badge{width:32px;height:32px;border-radius:10px;background:var(--tint);color:var(--violet);display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.brand b{color:var(--violet)}
+.container{max-width:960px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stack{display:grid;gap:12px}
+.stack.tight{gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(min-width:720px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.metriccard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.metric{font-size:1.55rem;font-weight:700;letter-spacing:-.04em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.btn{min-height:40px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:.88rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--violet);background:var(--tint)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#191124}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--rose)}
+.btn.small{min-height:32px;padding:5px 10px;font-size:.8rem}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--violet);font-size:.75rem;font-weight:650}
+.pill.warn{color:var(--warm)}
+.pill.ok{color:var(--aqua)}
+.metricbar{height:7px;background:var(--raised);border-radius:99px;overflow:hidden;margin-top:5px}
+.metricbar i{display:block;height:100%;background:var(--violet);border-radius:99px;transition:width .25s}
+.metricbar.warn i{background:var(--warm)}
+.metricbar.ok i{background:var(--aqua)}
+.field{display:grid;gap:5px;font-size:.82rem;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:9px 11px;min-height:40px}
+textarea{min-height:68px;resize:vertical}
+.exercise{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.exercise:first-child{border-top:0;padding-top:0;margin-top:0}
+.setline{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--raised);border-radius:10px;margin-top:6px;font-size:.88rem}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:15;background:var(--side);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;color:var(--muted);font-size:.72rem;font-weight:600;border-radius:10px}
+.navbtn.active{color:var(--violet);background:var(--tint)}
+.navicon{font-size:1.15rem;line-height:1}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(540px,calc(100vw - 24px));max-height:88svh}
+dialog::backdrop{background:rgba(8,7,12,.75);backdrop-filter:blur(3px)}
+#modal-body{padding:18px;overflow-y:auto;max-height:86svh}
+.divider{border:0;border-top:1px solid var(--line);margin:12px 0}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0}
+legend{color:var(--muted);font-size:.8rem;font-weight:600;padding:0 4px}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:.86rem;font-weight:600;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.timer-box{font-size:1.35rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--violet)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">GD</div>
+    <span>GD Fitness <b>AI · RP</b></span>
+  </div>
+  <div class="row">
+    <span class="caption" id="top-date"></span>
+    <button class="btn small ghost" id="theme-btn" title="Schimbă tema">◐</button>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<nav class="bottomnav" aria-label="Meniu principal">
+  <button class="navbtn active" data-tab="today"><span class="navicon">⚡</span><span>Astăzi</span></button>
+  <button class="navbtn" data-tab="rp"><span class="navicon">📈</span><span>RP Meso</span></button>
+  <button class="navbtn" data-tab="workout"><span class="navicon">🏋️</span><span>Sesiune</span></button>
+  <button class="navbtn" data-tab="nutrition"><span class="navicon">🥩</span><span>Nutriție</span></button>
+  <button class="navbtn" data-tab="settings"><span class="navicon">⚙️</span><span>Date</span></button>
+</nav>
+
+<dialog id="modal"><div id="modal-body"></div></dialog>
+<div id="toast"></div>
+
+<script>
+const KEY = "gd_fitness_rp_v1";
+const DAY_NAMES = ["Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă","Duminică"];
+const MUSCLES = ["Piept","Spate","Umeri","Biceps","Triceps","Cvadricepși","Femurali","Fesieri","Gambe","Antebrațe","Abdomen"];
+const SET_TYPES = {straight:"Straight Set",myorep:"Myo-Rep",myorep_match:"Myo-Rep Match",mfd:"MFD Set (20% drop + 5s)"};
+
+const DEFAULT_STATE = {
+  tab: "today",
+  theme: "dark",
+  profile: {
+    name: "Dan",
+    weight: 101.5,
+    kcal: 2500,
+    protein: 200,
+    carbs: 235,
+    fat: 85,
+    stepsGoal: 15000,
+    constraints: "La oboseală, extensia activă a cotului poate deveni dificilă la triceps."
+  },
+  mesocycle: {
+    id: "meso_1",
+    title: "Hipertrofie RP · 5 Săptămâni",
+    weeks: 5,
+    currentWeek: 1,
+    muscles: [
+      {muscle:"Piept",priority:"grow",mev:6,mav:14,mrv:20},
+      {muscle:"Spate",priority:"grow",mev:8,mav:16,mrv:22},
+      {muscle:"Umeri",priority:"emphasize",mev:8,mav:16,mrv:24},
+      {muscle:"Biceps",priority:"emphasize",mev:6,mav:14,mrv:20},
+      {muscle:"Triceps",priority:"grow",mev:4,mav:10,mrv:16},
+      {muscle:"Cvadricepși",priority:"grow",mev:6,mav:14,mrv:20},
+      {muscle:"Femurali",priority:"grow",mev:4,mav:10,mrv:16},
+      {muscle:"Gambe",priority:"emphasize",mev:6,mav:14,mrv:20}
+    ],
+    days: [
+      {
+        dayIndex: 0,
+        title: "Upper A (Push & Delts)",
+        exercises: [
+          {name:"Împins piept gantere înclinat",muscle:"Piept",sets:3,low:8,high:12,setType:"straight",startKg:32,incKg:2},
+          {name:"Ramat la bara T",muscle:"Spate",sets:3,low:8,high:12,setType:"straight",startKg:60,incKg:2.5},
+          {name:"Ridicări laterale la cablu",muscle:"Umeri",sets:3,low:12,high:16,setType:"myorep_match",startKg:10,incKg:1.25},
+          {name:"Flexii biceps la cablu",muscle:"Biceps",sets:3,low:10,high:15,setType:"straight",startKg:25,incKg:2.5}
+        ]
+      },
+      {
+        dayIndex: 2,
+        title: "Lower (Legs & Calves)",
+        exercises: [
+          {name:"Extensii cvadricepși",muscle:"Cvadricepși",sets:3,low:8,high:10,setType:"mfd",startKg:65,incKg:5},
+          {name:"Hack Squat",muscle:"Cvadricepși",sets:3,low:8,high:10,setType:"straight",startKg:65,incKg:5},
+          {name:"Presă picioare (Leg Press)",muscle:"Cvadricepși",sets:3,low:8,high:10,setType:"straight",startKg:190,incKg:10},
+          {name:"Flexii femurale (Hamstring Curl)",muscle:"Femurali",sets:3,low:8,high:10,setType:"straight",startKg:30,incKg:2.5},
+          {name:"Hiperextensii Roman Chair",muscle:"Femurali",sets:3,low:12,high:15,setType:"straight",startKg:5,incKg:2.5}
+        ]
+      },
+      {
+        dayIndex: 4,
+        title: "Upper B (Pull & Arms)",
+        exercises: [
+          {name:"Tracțiuni helcometru priză neutră",muscle:"Spate",sets:3,low:8,high:12,setType:"straight",startKg:65,incKg:2.5},
+          {name:"Împins la aparat piept",muscle:"Piept",sets:3,low:10,high:14,setType:"straight",startKg:55,incKg:2.5},
+          {name:"Fluturări posterioare aparat",muscle:"Umeri",sets:3,low:12,high:16,setType:"myorep",startKg:35,incKg:2.5},
+          {name:"Extensii triceps cu sfoara",muscle:"Triceps",sets:3,low:10,high:15,setType:"straight",startKg:25,incKg:2.5}
+        ]
+      }
+    ]
+  },
+  feedback: [],
+  activeWorkout: null,
+  workouts: [],
+  daily: {},
+  foods: [
+    {id:"f1",name:"Piept de pui gătit (100g)",kcal:165,p:31,c:0,f:3.6},
+    {id:"f2",name:"Ovăz fulgi (100g)",kcal:379,p:13.2,c:67.7,f:6.5},
+    {id:"f3",name:"Iaurt grecesc Pilos 2% (100g)",kcal:66,p:9,c:3.8,f:2},
+    {id:"f4",name:"Ou întreg mărime M (60g)",kcal:86,p:7.5,c:0.4,f:5.7},
+    {id:"f5",name:"Orez alb fiert (100g)",kcal:130,p:2.7,c:28,f:0.3},
+    {id:"f6",name:"Whey Protein (1 cupă 30g)",kcal:118,p:24,c:1.8,f:1.5}
+  ],
+  foodLogs: [],
+  restUntil: 0
+};
+
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    return {...structuredClone(DEFAULT_STATE), ...JSON.parse(raw)};
+  }catch{
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(()=>t.style.display="none", 2600);
+}
+
+// --- RP HYPERTROPHY ENGINE ---
+function weekTargetRIR(week, totalWeeks){
+  if(week >= totalWeeks) return 4;
+  const accum = Math.max(1, totalWeeks - 1);
+  if(accum === 1) return 0;
+  return Math.max(0, Math.round(3 * (1 - (week - 1) / (accum - 1))));
+}
+
+function autoregulateDelta(soreness, pump, workload){
+  if(soreness >= 3 || workload >= 3) return -1;
+  if(soreness === 2 && workload === 2) return 0;
+  if(soreness <= 1 && workload <= 2) return (workload <= 1 || pump <= 1) ? 1 : 0;
+  return 0;
+}
+
+function lastExercisePerformance(exName){
+  for(const w of state.workouts){
+    const s = w.sets.filter(x=>x.exercise === exName);
+    if(s.length) return s[s.length - 1];
+  }
+  return null;
+}
+
+function computeWeekPlan(weekOverride = null){
+  const meso = state.mesocycle;
+  if(!meso) return null;
+  const week = weekOverride || meso.currentWeek;
+  const isDeload = week >= meso.weeks;
+  const targetRIR = weekTargetRIR(week, meso.weeks);
+
+  const cumDelta = {};
+  if(week > 1 && !isDeload){
+    for(let w = 1; w < week; w++){
+      const rows = state.feedback.filter(f => f.mesoId === meso.id && f.week === w);
+      const buckets = {};
+      rows.forEach(r => {
+        (buckets[r.muscle] ||= []).push(autoregulateDelta(r.soreness, r.pump, r.workload));
+      });
+      Object.entries(buckets).forEach(([m, arr]) => {
+        const avg = Math.round(arr.reduce((a,b)=>a+b,0) / arr.length);
+        cumDelta[m] = (cumDelta[m] || 0) + avg;
+      });
+    }
+  }
+
+  const mMap = Object.fromEntries(meso.muscles.map(m => [m.muscle, m]));
+  const weeklyTargetSets = {};
+
+  const days = meso.days.map(d => {
+    const seen = {};
+    const exercises = d.exercises.map(ex => {
+      const cfg = mMap[ex.muscle];
+      let baseSets = ex.sets;
+      if(cfg){
+        if(cfg.priority === "maintain") baseSets = Math.max(1, Math.floor(baseSets * 0.6));
+        if(cfg.priority === "emphasize") baseSets += 1;
+      }
+      const idx = seen[ex.muscle] || 0;
+      seen[ex.muscle] = idx + 1;
+      const delta = idx === 0 ? (cumDelta[ex.muscle] || 0) : 0;
+      let targetSets = Math.max(1, baseSets + delta);
+      if(isDeload) targetSets = Math.max(1, Math.ceil(targetSets * 0.5));
+
+      weeklyTargetSets[ex.muscle] = (weeklyTargetSets[ex.muscle] || 0) + targetSets;
+
+      const last = lastExercisePerformance(ex.name);
+      let targetKg = ex.startKg;
+      let targetReps = ex.low;
+      if(last){
+        targetKg = last.kg;
+        if(isDeload){
+          targetKg = Math.round((targetKg * 0.9) * 2) / 2;
+          targetReps = ex.low;
+        } else if(last.reps >= ex.high && last.rir <= targetRIR + 1){
+          targetKg = Math.round((targetKg + ex.incKg) * 2) / 2;
+          targetReps = ex.low;
+        } else {
+          targetReps = Math.min(ex.high, last.reps + 1);
+        }
+      }
+      return {...ex, targetSets, targetRIR, targetKg, targetReps, isDeload};
+    });
+    return {...d, exercises};
+  });
+
+  return {meso, week, isDeload, targetRIR, weeklyTargetSets, days};
+}
+
+// --- MODAL SYSTEM ---
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modal-body");
+function openModal(title, html){
+  modalBody.innerHTML = `<div class="between" style="margin-bottom:14px"><h2>${esc(title)}</h2><button class="btn small ghost" onclick="document.getElementById('modal').close()">✕</button></div>${html}`;
+  modal.showModal();
+}
+
+function showSetModal(exName = "", editId = null){
+  const w = state.activeWorkout;
+  if(!w) return;
+  const old = editId ? w.sets.find(s=>s.id===editId) : null;
+  const plan = w.plan.find(p=>p.name===exName) || {};
+  const defKg = old ? old.kg : (plan.targetKg ?? lastExercisePerformance(exName)?.kg ?? 0);
+  const defReps = old ? old.reps : (plan.targetReps ?? plan.low ?? 8);
+  const defRir = old ? old.rir : (plan.targetRIR ?? 2);
+  const defMuscle = old ? old.muscle : (plan.muscle || "Spate");
+  const defType = old ? old.setType : (plan.setType || "straight");
+
+  openModal(old ? "Editează seria" : "Înregistrează serie", `
+    <form id="set-form" class="stack">
+      <label class="field">Exercițiu<input name="exercise" value="${esc(exName)}" required></label>
+      <div class="grid2">
+        <label class="field">Grupă musculară<select name="muscle">${MUSCLES.map(m=>`<option ${m===defMuscle?"selected":""}>${m}</option>`).join("")}</select></label>
+        <label class="field">Tip serie<select name="setType">${Object.entries(SET_TYPES).map(([k,v])=>`<option value="${k}" ${k===defType?"selected":""}>${v}</option>`).join("")}</select></label>
+        <label class="field">Greutate (kg)<input type="number" step="0.25" name="kg" value="${defKg}" required></label>
+        <label class="field">Repetări<input type="number" name="reps" value="${defReps}" required></label>
+        <label class="field">RIR realizat (Țintă: ${plan.targetRIR ?? 2})<input type="number" min="0" max="10" name="rir" value="${defRir}" required></label>
+        <label class="field">Durere (0-10)<input type="number" min="0" max="10" name="pain" value="${old?.pain || 0}"></label>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        ${old ? `<button type="button" class="btn danger" id="del-set-btn">Șterge</button>` : ""}
+        <button type="submit" class="btn primary">Salvează seria</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById("set-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const entry = {
+      id: editId || ("s_" + Date.now()),
+      exercise: fd.get("exercise").trim(),
+      muscle: fd.get("muscle"),
+      setType: fd.get("setType"),
+      kg: parseFloat(fd.get("kg")) || 0,
+      reps: parseInt(fd.get("reps")) || 1,
+      rir: parseInt(fd.get("rir")) || 0,
+      pain: parseInt(fd.get("pain")) || 0
+    };
+    if(old){
+      const idx = w.sets.findIndex(s=>s.id===editId);
+      w.sets[idx] = entry;
+    } else {
+      w.sets.push(entry);
+    }
+    save(); modal.close(); render(); toast("Serie salvată!");
+  };
+  if(old){
+    document.getElementById("del-set-btn").onclick = () => {
+      w.sets = w.sets.filter(s=>s.id!==editId);
+      save(); modal.close(); render(); toast("Serie ștearsă.");
+    };
+  }
+}
+
+function showFeedbackModal(defaultMuscle = "Cvadricepși"){
+  const plan = computeWeekPlan();
+  if(!plan) return;
+  openModal(`Feedback Autoreglare RP (Săpt. ${plan.week})`, `
+    <form id="fb-form" class="stack">
+      <label class="field">Grupă musculară<select name="muscle">${plan.meso.muscles.map(m=>`<option ${m.muscle===defaultMuscle?"selected":""}>${m.muscle}</option>`).join("")}</select></label>
+      <label class="field">Febră musculară (Soreness)
+        <select name="soreness">
+          <option value="0">0 · Niciodată febră (+1 serie)</option>
+          <option value="1" selected>1 · Recuperat devreme (+1 serie)</option>
+          <option value="2">2 · Recuperat fix la timp (0 serii)</option>
+          <option value="3">3 · Încă am febră azi (-1 serie)</option>
+        </select>
+      </label>
+      <label class="field">Pompare (Pump)
+        <select name="pump">
+          <option value="0">0 · Fără pompare</option>
+          <option value="1">1 · Pompare ușoară</option>
+          <option value="2" selected>2 · Pompare solidă</option>
+          <option value="3">3 · Pompare maximă</option>
+        </select>
+      </label>
+      <label class="field">Efort resimțit (Workload)
+        <select name="workload">
+          <option value="0">0 · Prea ușor (+1 serie)</option>
+          <option value="1" selected>1 · Optim / Sweet spot (+1 serie)</option>
+          <option value="2">2 · Greu, dar recuperabil (0 serii)</option>
+          <option value="3">3 · Prea mult, oboseală excesivă (-1 serie)</option>
+        </select>
+      </label>
+      <button type="submit" class="btn primary">Salvează Feedback RP</button>
+    </form>
+  `);
+
+  document.getElementById("fb-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const fb = {
+      id: "fb_" + Date.now(),
+      mesoId: plan.meso.id,
+      week: plan.week,
+      muscle: fd.get("muscle"),
+      soreness: parseInt(fd.get("soreness")),
+      pump: parseInt(fd.get("pump")),
+      workload: parseInt(fd.get("workload"))
+    };
+    state.feedback.push(fb);
+    save(); modal.close(); render();
+    const d = autoregulateDelta(fb.soreness, fb.pump, fb.workload);
+    toast(`Feedback salvat! Săptămâna viitoare: ${d >= 0 ? "+" : ""}${d} serii la ${fb.muscle}.`);
+  };
+}
+
+function showMesoEditor(){
+  const m = state.mesocycle;
+  openModal("Configurează Mezociclu RP", `
+    <form id="meso-form" class="stack">
+      <label class="field">Titlu mezociclu<input name="title" value="${esc(m.title)}" required></label>
+      <div class="grid2">
+        <label class="field">Durată totală (săpt.)<select name="weeks">${[4,5,6].map(w=>`<option value="${w}" ${w===m.weeks?"selected":""}>${w} săptămâni (ult. Deload)</option>`).join("")}</select></label>
+        <label class="field">Săptămâna curentă<input type="number" min="1" max="6" name="currentWeek" value="${m.currentWeek}" required></label>
+      </div>
+      <div class="stack tight">
+        <span class="eyebrow">Prioritate grupe musculare</span>
+        ${m.muscles.map(mu=>`
+          <div class="between" style="padding:4px 0;border-bottom:1px solid var(--line)">
+            <span><b>${esc(mu.muscle)}</b> <small class="caption">(MEV ${mu.mev} / MRV ${mu.mrv})</small></span>
+            <select name="prio_${esc(mu.muscle)}" style="width:auto">
+              <option value="emphasize" ${mu.priority==="emphasize"?"selected":""}>Emphasize (+1 serie)</option>
+              <option value="grow" ${mu.priority==="grow"?"selected":""}>Grow (MEV)</option>
+              <option value="maintain" ${mu.priority==="maintain"?"selected":""}>Maintain (60%)</option>
+            </select>
+          </div>
+        `).join("")}
+      </div>
+      <button type="submit" class="btn primary">Actualizează Mezociclul</button>
+    </form>
+  `);
+
+  document.getElementById("meso-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    m.title = fd.get("title").trim();
+    m.weeks = parseInt(fd.get("weeks"));
+    m.currentWeek = Math.min(m.weeks, Math.max(1, parseInt(fd.get("currentWeek"))));
+    m.muscles.forEach(mu => { mu.priority = fd.get("prio_" + mu.muscle); });
+    save(); modal.close(); render(); toast("Mezociclu actualizat!");
+  };
+}
+
+// --- ACTIONS ---
+function startMesoDay(dayIndex){
+  if(state.activeWorkout){
+    toast("Ai deja o sesiune activă! Mergi la tab-ul Sesiune.");
+    state.tab = "workout"; render(); return;
+  }
+  const plan = computeWeekPlan();
+  const day = plan.days.find(d=>d.dayIndex===dayIndex);
+  if(!day) return;
+  state.activeWorkout = {
+    id: "w_" + Date.now(),
+    day: todayStr(),
+    title: `${plan.meso.title} · S${plan.week} · ${day.title}`,
+    started: Date.now(),
+    plan: day.exercises,
+    sets: []
+  };
+  state.tab = "workout";
+  save(); render(); toast("Sesiune RP pornită!");
+}
+
+function finishWorkout(){
+  const w = state.activeWorkout;
+  if(!w) return;
+  w.ended = Date.now();
+  w.minutes = Math.max(1, Math.round((w.ended - w.started) / 60000));
+  state.workouts.unshift(w);
+  state.activeWorkout = null;
+  state.restUntil = 0;
+  save(); render(); toast("Sesiune salvată în istoric!");
+}
+
+function startRest(sec){
+  state.restUntil = Date.now() + sec * 1000;
+  save(); tick();
+}
+
+function tick(){
+  const el = document.getElementById("rest-timer");
+  if(!el) return;
+  const rem = Math.max(0, Math.ceil((state.restUntil - Date.now()) / 1000));
+  el.textContent = String(Math.floor(rem/60)).padStart(2,"0") + ":" + String(rem%60).padStart(2,"0");
+  if(state.restUntil && rem === 0){
+    state.restUntil = 0; save(); toast("Pauza s-a încheiat! Următoarea serie.");
+  }
+}
+setInterval(tick, 1000);
+
+// --- VIEWS ---
+function renderToday(){
+  const d = todayStr();
+  const dayLog = state.daily[d] || {weight: state.profile.weight, steps: 0, water: 0, sleep: 7.5};
+  const logs = state.foodLogs.filter(x=>x.day===d);
+  const totals = logs.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{kcal:0,p:0,c:0,f:0});
+  const plan = computeWeekPlan();
+
+  return `
+    <div class="panel">
+      <div class="between">
+        <div>
+          <span class="eyebrow">RP Hypertrophy Engine</span>
+          <h2 style="margin-top:4px">${esc(plan.meso.title)}</h2>
+          <p class="caption">Săptămâna ${plan.week} din ${plan.meso.weeks} · Țintă: <b>${plan.targetRIR} RIR</b> ${plan.isDeload ? "(DELOAD)" : ""}</p>
+        </div>
+        <button class="btn primary" onclick="state.tab='rp';render()">Deschide RP</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metriccard"><div class="caption">Calorii azi</div><div class="metric">${Math.round(totals.kcal)}</div><small>/ ${state.profile.kcal} kcal</small></div>
+      <div class="metriccard"><div class="caption">Proteine</div><div class="metric">${Math.round(totals.p)}g</div><small>/ ${state.profile.protein} g</small></div>
+      <div class="metriccard"><div class="caption">Pași azi</div><div class="metric">${(dayLog.steps||0).toLocaleString()}</div><small>/ ${state.profile.stepsGoal.toLocaleString()}</small></div>
+      <div class="metriccard"><div class="caption">Greutate</div><div class="metric">${dayLog.weight || state.profile.weight}</div><small>kg</small></div>
+    </div>
+
+    <div class="panel">
+      <div class="between" style="margin-bottom:10px"><h3>Check-in zilnic rapid</h3><span class="pill">${d}</span></div>
+      <form id="daily-form" class="grid2">
+        <label class="field">Greutate (kg)<input type="number" step="0.1" name="weight" value="${dayLog.weight || ""}"></label>
+        <label class="field">Pași<input type="number" name="steps" value="${dayLog.steps || ""}"></label>
+        <label class="field">Apă (ml)<input type="number" step="100" name="water" value="${dayLog.water || ""}"></label>
+        <label class="field">Somn (ore)<input type="number" step="0.5" name="sleep" value="${dayLog.sleep || ""}"></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary" style="width:100%">Salvează Check-in</button></div>
+      </form>
+    </div>
+  `;
+}
+
+function renderRP(){
+  const plan = computeWeekPlan();
+  const bars = plan.meso.muscles.map(m => {
+    const cur = plan.weeklyTargetSets[m.muscle] || 0;
+    const pct = Math.min(100, Math.round((cur / m.mrv) * 100));
+    const cls = cur < m.mev ? "warn" : cur <= m.mav ? "ok" : "";
+    const status = cur < m.mev ? "Sub MEV" : cur <= m.mav ? "Zona MAV" : cur <= m.mrv ? "Aproape MRV" : "Peste MRV";
+    return `
+      <div>
+        <div class="between"><span><b>${esc(m.muscle)}</b> <span class="pill">${m.priority}</span></span><small class="caption">${cur} serii (${status} · MEV ${m.mev}/MRV ${m.mrv})</small></div>
+        <div class="metricbar ${cls}"><i style="width:${pct}%"></i></div>
+      </div>
+    `;
+  }).join("");
+
+  const days = plan.days.map(d => `
+    <div class="exercise">
+      <div class="between">
+        <div>
+          <h3>${esc(d.title)} <span class="caption">(${DAY_NAMES[d.dayIndex]})</span></h3>
+          <p class="caption" style="margin-top:4px">${d.exercises.map(x=>`${x.name}: ${x.targetSets}×${x.targetReps} @ ${x.targetKg}kg`).join(" · ")}</p>
+        </div>
+        <button class="btn primary small" onclick="startMesoDay(${d.dayIndex})">Pornește</button>
+      </div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="panel">
+      <div class="between" style="margin-bottom:10px">
+        <div>
+          <h2>${esc(plan.meso.title)}</h2>
+          <p class="caption">Săptămâna ${plan.week}/${plan.meso.weeks} · Țintă: ${plan.targetRIR} RIR</p>
+        </div>
+        <span class="pill ${plan.isDeload?'warn':''}">${plan.isDeload ? "DELOAD" : "Săpt. " + plan.week}</span>
+      </div>
+      <div class="stack tight">${bars}</div>
+      <hr class="divider">
+      <div class="row">
+        <button class="btn small" onclick="showFeedbackModal()">+ Feedback Mușchi</button>
+        <button class="btn small" onclick="advanceWeek()">Avansează Săptămâna →</button>
+        <button class="btn small ghost" onclick="showMesoEditor()">Configurează</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px">Antrenamentele săptămânii (Auto-calculate)</h3>
+      ${days}
+    </div>
+  `;
+}
+
+function renderWorkout(){
+  const w = state.activeWorkout;
+  const restBar = `
+    <div class="panel between">
+      <div class="row"><span class="caption">Pauză:</span><span class="timer-box" id="rest-timer">00:00</span></div>
+      <div class="row">
+        <button class="btn small" onclick="startRest(60)">60s</button>
+        <button class="btn small" onclick="startRest(90)">90s</button>
+        <button class="btn small" onclick="startRest(120)">120s</button>
+        <button class="btn small ghost" onclick="state.restUntil=0;save();tick()">Reset</button>
+      </div>
+    </div>
+  `;
+
+  if(!w){
+    const hist = state.workouts.slice(0, 10).map(item => `
+      <div class="exercise">
+        <div class="between"><b>${esc(item.title)}</b><small class="caption">${item.day} · ${item.minutes || 45} min</small></div>
+        <p class="caption">${item.sets.map(s=>`${s.exercise} (${s.kg}kg × ${s.reps} @ RIR ${s.rir})`).join(" · ")}</p>
+      </div>
+    `).join("") || `<p class="caption">Nicio sesiune încheiată încă. Pornește un antrenament din tab-ul RP Meso.</p>`;
+
+    return `${restBar}<div class="panel"><div class="between" style="margin-bottom:10px"><h3>Istoric sesiuni</h3><button class="btn primary small" onclick="state.tab='rp';render()">Mergi la RP Meso</button></div>${hist}</div>`;
+  }
+
+  const exHtml = w.plan.map(ex => {
+    const logged = w.sets.filter(s=>s.exercise===ex.name);
+    const done = logged.length >= ex.sets;
+    return `
+      <div class="exercise">
+        <div class="between">
+          <div>
+            <h3>${esc(ex.name)} <span class="pill">${SET_TYPES[ex.setType] || ex.setType}</span></h3>
+            <p class="caption">Țintă RP: <b>${ex.sets} serii × ${ex.targetReps} rep @ ${ex.targetKg} kg · ${ex.targetRIR} RIR</b> · Progres: ${logged.length}/${ex.sets} ${done ? "✅" : ""}</p>
+          </div>
+          <div class="row">
+            <button class="btn small ghost" onclick="showFeedbackModal('${esc(ex.muscle)}')" title="Feedback autoreglare">📊</button>
+            <button class="btn primary small" onclick="showSetModal('${esc(ex.name)}')">+ Serie</button>
+          </div>
+        </div>
+        ${logged.map(s=>`
+          <div class="setline">
+            <span>✓ <b>${s.kg} kg × ${s.reps}</b> · RIR ${s.rir} ${s.setType!=="straight" ? `(${SET_TYPES[s.setType]})` : ""}</span>
+            <button class="btn small ghost" onclick="showSetModal('${esc(ex.name)}','${s.id}')">Editează</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+
+  const extraSets = w.sets.filter(s=>!w.plan.some(p=>p.name===s.exercise));
+
+  return `
+    ${restBar}
+    <div class="panel">
+      <div class="between" style="margin-bottom:12px">
+        <div>
+          <span class="pill ok">Sesiune activă</span>
+          <h2 style="margin-top:6px">${esc(w.title)}</h2>
+        </div>
+      </div>
+      ${exHtml}
+      ${extraSets.length ? `<hr class="divider"><h4>Exerciții suplimentare</h4>${extraSets.map(s=>`<div class="setline"><span>${esc(s.exercise)}: ${s.kg} kg × ${s.reps} (RIR ${s.rir})</span><button class="btn small ghost" onclick="showSetModal('${esc(s.exercise)}','${s.id}')">Editează</button></div>`).join("")}` : ""}
+      <hr class="divider">
+      <div class="row">
+        <button class="btn" onclick="showSetModal('')">+ Exercițiu liber</button>
+        <button class="btn" onclick="showFeedbackModal()">Feedback RP</button>
+        <button class="btn primary" onclick="finishWorkout()">Încheie Sesiunea</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderNutrition(){
+  const d = todayStr();
+  const logs = state.foodLogs.filter(x=>x.day===d);
+  const tot = logs.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{kcal:0,p:0,c:0,f:0});
+  const bar = (lbl, cur, max) => `
+    <div>
+      <div class="between"><span>${lbl}</span><small class="caption">${Math.round(cur)} / ${max}</small></div>
+      <div class="metricbar"><i style="width:${Math.min(100,Math.round((cur/Math.max(1,max))*100))}%"></i></div>
+    </div>
+  `;
+
+  return `
+    <div class="panel stack tight">
+      <h3>Macro-uri (${d})</h3>
+      ${bar("Calorii (kcal)", tot.kcal, state.profile.kcal)}
+      ${bar("Proteine (g)", tot.p, state.profile.protein)}
+      ${bar("Carbohidrați (g)", tot.c, state.profile.carbs)}
+      ${bar("Grăsimi (g)", tot.f, state.profile.fat)}
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Adaugă aliment în jurnal</h3>
+      <form id="food-log-form" class="grid2">
+        <label class="field">Aliment<select name="foodId">${state.foods.map(f=>`<option value="${f.id}">${esc(f.name)} (${f.kcal} kcal, ${f.p}g P)</option>`).join("")}</select></label>
+        <label class="field">Cantitate (g)<input type="number" name="grams" value="100" min="1" required></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary" style="width:100%">+ Adaugă la azi</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Consumate azi</h3>
+      ${logs.map(l=>`
+        <div class="setline">
+          <span><b>${esc(l.name)}</b> (${l.grams}g) · ${Math.round(l.kcal)} kcal · ${Math.round(l.p)}g P</span>
+          <button class="btn small danger" onclick="deleteFoodLog('${l.id}')">✕</button>
+        </div>
+      `).join("") || `<p class="caption">Nimic înregistrat azi.</p>`}
+    </div>
+  `;
+}
+
+function renderSettings(){
+  return `
+    <div class="panel stack">
+      <h3>Backup & Export Date (100% Offline)</h3>
+      <p class="caption">Toate datele tale sunt salvate local pe telefon. Descarcă un backup JSON oricând.</p>
+      <div class="row">
+        <button class="btn primary" onclick="exportBackup()">Descarcă Backup (.json)</button>
+        <label class="btn">Importă Backup<input type="file" accept=".json" onchange="importBackup(event)" style="display:none"></label>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h3>Ținte personale</h3>
+      <form id="profile-form" class="grid2">
+        <label class="field">Calorii țintă<input type="number" name="kcal" value="${state.profile.kcal}"></label>
+        <label class="field">Proteine (g)<input type="number" name="protein" value="${state.profile.protein}"></label>
+        <label class="field">Carbohidrați (g)<input type="number" name="carbs" value="${state.profile.carbs}"></label>
+        <label class="field">Grăsimi (g)<input type="number" name="fat" value="${state.profile.fat}"></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary">Salvează Țintele</button></div>
+      </form>
+    </div>
+  `;
+}
+
+// --- GLOBAL HANDLERS ---
+window.advanceWeek = () => {
+  const m = state.mesocycle;
+  if(m.currentWeek < m.weeks) m.currentWeek++;
+  else { m.currentWeek = 1; toast("Mezociclu resetat la Săptămâna 1!"); }
+  save(); render(); toast(`Ai trecut la Săptămâna ${m.currentWeek}!`);
+};
+window.deleteFoodLog = id => {
+  state.foodLogs = state.foodLogs.filter(x=>x.id!==id);
+  save(); render();
+};
+window.exportBackup = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `gd-fitness-rp-backup-${todayStr()}.json`;
+  a.click();
+};
+window.importBackup = ev => {
+  const file = ev.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      state = {...structuredClone(DEFAULT_STATE), ...JSON.parse(r.result)};
+      save(); render(); toast("Backup restaurat cu succes!");
+    }catch{ toast("Fișier invalid."); }
+  };
+  r.readAsText(file);
+};
+
+function render(){
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById("top-date").textContent = todayStr();
+  document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+  const app = document.getElementById("app");
+  if(state.tab === "today") app.innerHTML = renderToday();
+  else if(state.tab === "rp") app.innerHTML = renderRP();
+  else if(state.tab === "workout") app.innerHTML = renderWorkout();
+  else if(state.tab === "nutrition") app.innerHTML = renderNutrition();
+  else app.innerHTML = renderSettings();
+
+  const dailyForm = document.getElementById("daily-form");
+  if(dailyForm) dailyForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    state.daily[todayStr()] = {
+      weight: parseFloat(fd.get("weight")) || state.profile.weight,
+      steps: parseInt(fd.get("steps")) || 0,
+      water: parseInt(fd.get("water")) || 0,
+      sleep: parseFloat(fd.get("sleep")) || 0
+    };
+    save(); render(); toast("Check-in salvat!");
+  };
+
+  const foodForm = document.getElementById("food-log-form");
+  if(foodForm) foodForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const f = state.foods.find(x=>x.id===fd.get("foodId"));
+    const g = parseFloat(fd.get("grams")) || 100;
+    const mul = g / 100;
+    state.foodLogs.push({
+      id: "fl_" + Date.now(),
+      day: todayStr(),
+      name: f.name,
+      grams: g,
+      kcal: f.kcal * mul,
+      p: f.p * mul,
+      c: f.c * mul,
+      f: f.f * mul
+    });
+    save(); render(); toast("Aliment adăugat!");
+  };
+
+  const profForm = document.getElementById("profile-form");
+  if(profForm) profForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    state.profile.kcal = parseInt(fd.get("kcal")) || 2500;
+    state.profile.protein = parseInt(fd.get("protein")) || 200;
+    state.profile.carbs = parseInt(fd.get("carbs")) || 235;
+    state.profile.fat = parseInt(fd.get("fat")) || 85;
+    save(); render(); toast("Ținte actualizate!");
+  };
+  tick();
+}
+
+document.querySelectorAll(".navbtn").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); });
+document.getElementById("theme-btn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; save(); render(); };
+render();
+</script>
+</body>
+</html>

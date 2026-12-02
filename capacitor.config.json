@@ -1,0 +1,9 @@
+{
+  "appId": "com.gdfitness.rp",
+  "appName": "GD Fitness RP",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#131217"
+  }
+}

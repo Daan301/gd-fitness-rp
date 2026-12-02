@@ -1,0 +1,13 @@
+{
+  "name": "gd-fitness-rp",
+  "version": "1.0.0",
+  "description": "GD Fitness AI - RP Hypertrophy Offline Android App",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
